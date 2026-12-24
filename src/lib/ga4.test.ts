@@ -45,6 +45,16 @@ describe('ga4 pageviews only', () => {
     });
   });
 
+  it('gtag stub pushes the arguments object, never a rest array', () => {
+    // Regression: pushing a rest-parameter array made gtag.js load but
+    // silently drop js/config/page_view, so GA4 Realtime stayed at zero
+    // after a consented visit. Google's snippet requires `arguments`.
+    const source = readFileSync(new URL('../components/ga4-consent.tsx', import.meta.url), 'utf8');
+    assert.match(source, /dataLayer\?\.push\(arguments\)/);
+    assert.equal(/push\(args\)/.test(source), false);
+    assert.equal(/window\.gtag = \(\.\.\.args\)/.test(source), false);
+  });
+
   it('component sends no click, form, search, or custom events', () => {
     const source = readFileSync(new URL('../components/ga4-consent.tsx', import.meta.url), 'utf8');
     const events = [...source.matchAll(/gtag\?\.\(\s*'event',\s*'([^']+)'/g)].map((m) => m[1]);

@@ -23,8 +23,12 @@ declare global {
 function loadGtag() {
   if (window.gtag) return;
   window.dataLayer = window.dataLayer || [];
-  window.gtag = (...args: unknown[]) => {
-    window.dataLayer?.push(args);
+  // gtag.js only processes dataLayer entries that are `arguments` objects.
+  // Pushing a rest-parameter array loads the script but silently drops
+  // every queued command, so no collect request is ever sent.
+  window.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer?.push(arguments);
   };
   window.gtag('js', new Date());
   window.gtag('config', GA4_MEASUREMENT_ID, ga4Config());
