@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, ExternalLink, Github, Linkedin, Play } from 'lucide-react';
 import Link from 'next/link';
 import { HubLogo } from '@/components/hub-logo';
+import { Ga4ChoiceControl } from '@/components/ga4-consent';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -71,9 +72,16 @@ export default function PrivacyPolicyPage() {
               <h3 className="text-xl font-semibold text-foreground">2a. Analytics</h3>
               <p>
                 We use privacy-friendly, cookieless page analytics (Vercel Analytics) to understand
-                aggregate traffic to this portfolio demo. No personal information is sold or shared for
-                advertising.
+                aggregate traffic to this portfolio demo. Separately, Google Analytics 4 is
+                optional and off until you accept it. If accepted, it counts page views only,
+                with a generic page title and a page address stripped of query strings and
+                hashes. It never receives advisor names, emails, store codes, VINs, booking
+                details, form entries, searches, or clicks. Browsers sending Do Not Track or
+                Global Privacy Control are never shown the banner and the tag never loads.
+                Pressing Escape dismisses the banner for that visit only. No personal
+                information is sold or shared for advertising.
               </p>
+              <Ga4ChoiceControl />
             </div>
 
             <div className="space-y-2">

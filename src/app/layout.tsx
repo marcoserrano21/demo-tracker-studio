@@ -4,6 +4,7 @@ import './globals.css';
 import { Providers } from '@/components/providers';
 import { Analytics } from '@vercel/analytics/react';
 import { SkipLink } from '@/components/skip-link';
+import { Ga4Consent } from '@/components/ga4-consent';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -56,6 +57,7 @@ export default function RootLayout({
         <SkipLink />
         <Providers>{children}</Providers>
         <Analytics />
+        <Ga4Consent />
       </body>
     </html>
   );
