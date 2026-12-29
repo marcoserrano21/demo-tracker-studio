@@ -10,9 +10,14 @@ import { isLocalDemoClient } from '@/lib/local-demo/config';
 function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
+      const register = () => {
+        navigator.serviceWorker
+          .register('/sw.js')
+          .then((registration) => registration.update())
+          .catch(() => {});
+      };
+      if (document.readyState === 'complete') register();
+      else window.addEventListener('load', register, { once: true });
     }
   }, []);
 
