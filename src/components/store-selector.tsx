@@ -113,12 +113,7 @@ export default function StoreSelector({ onStoreSelect }: StoreSelectorProps) {
       if (result.success && result.storeCode) {
         setSessionItem(DDHUB_KEYS.demoMode, 'true');
         const entered = onStoreSelect(result.storeCode, { demo: true });
-        if (entered) {
-          toast({
-            title: 'Demo ready',
-            description: 'Pick an advisor, then use Find: Grid, Compact, List, or Carousel above the fleet.',
-          });
-        } else {
+        if (!entered) {
           removeSessionItem(DDHUB_KEYS.demoMode);
           toast({
             title: 'Demo unavailable',
