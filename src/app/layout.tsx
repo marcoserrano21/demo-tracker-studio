@@ -1,21 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { Poppins } from 'next/font/google';
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/600.css';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { Analytics } from '@vercel/analytics/react';
 import { SkipLink } from '@/components/skip-link';
 import { Ga4Consent } from '@/components/ga4-consent';
 
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '600'],
-  variable: '--font-poppins',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
   title: 'Demo Drive Hub - Showroom demo fleet OS',
-  description: 'Showroom demo fleet OS - find, start, and finish demos with live availability and FSD logging.',
+  description: 'Showroom demo fleet OS - find, start, and finish demos with live availability and driver-assist subscription logging.',
   applicationName: 'Demo Drive Hub',
   manifest: '/manifest.json',
   openGraph: {
@@ -52,7 +46,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="font-body antialiased flex flex-col min-h-screen">
         <SkipLink />
         <Providers>{children}</Providers>

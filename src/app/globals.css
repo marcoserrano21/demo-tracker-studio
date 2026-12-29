@@ -15,6 +15,7 @@
 
 @layer base {
   :root {
+    --font-poppins: 'Poppins', sans-serif;
     --background: 266 16% 92%;
     --foreground: 0 0% 0%;
     --card: 0 0% 100%;
@@ -966,4 +967,17 @@
 .reduce-motion [data-state="open"],
 .reduce-motion [data-state="closed"] {
   animation: none !important;
+}
+
+/* Hide visible scrollbars on mobile viewports while preserving scroll */
+@media (max-width: 767px) {
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
 }
