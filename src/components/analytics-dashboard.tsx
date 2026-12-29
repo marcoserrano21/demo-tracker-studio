@@ -24,6 +24,7 @@ import type { Timestamp } from 'firebase/firestore';
 import { endOfDay, startOfDay, format, isSameDay, isToday, isYesterday, startOfWeek, endOfWeek, startOfMonth, endOfMonth, addDays, subDays, startOfQuarter, endOfQuarter, differenceInDays } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback } from './ui/avatar';
+import { SampleDataNote } from './sample-data-note';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -284,7 +285,8 @@ export default function AnalyticsDashboard({
         .filter(log => log.endTime && log.startTime)
         .reduce((acc, log) => acc + (getEndTime(log) - getStartTime(log)), 0);
     
-    const avgDriveDuration = totalDrives > 0 ? Math.round(totalDuration / totalDrives / 60000) : 0;
+    const completedForAvg = demoDrives.filter(log => log.endTime && log.startTime).length;
+    const avgDriveDuration = completedForAvg > 0 ? Math.round(totalDuration / completedForAvg / 60000) : 0;
     
     const completedDemosWithBattery = demoDrives.filter(log => typeof log.endBattery === 'number' && typeof log.startBattery === 'number' && log.startBattery > log.endBattery);
 
@@ -897,6 +899,7 @@ export default function AnalyticsDashboard({
        <div className="space-y-3">
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Analytics</h1>
             <p className="text-base text-muted-foreground">{storeName} performance insights</p>
+            <SampleDataNote storeCode={storeCode} />
        </div>
 
       {showOpsBrief && vehicles.length > 0 && (
