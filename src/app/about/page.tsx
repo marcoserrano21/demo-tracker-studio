@@ -33,14 +33,14 @@ const BEFORE_AFTER = [
   { before: '5+ min per demo log', after: 'Under 30 seconds' },
   { before: 'Group chat photos', after: 'Structured check-in/out' },
   { before: 'Frequent double-bookings', after: 'Scheduling guardrails in app' },
-  { before: 'No analytics', after: 'Conversion + FSD + charts' },
+  { before: 'No analytics', after: 'Conversion, driver-assist subscription, and charts' },
   { before: 'Lost data', after: 'Searchable history + CSV' },
 ];
 
 const ROLES = [
   {
     title: 'UI/UX Design',
-    body: 'Mobile-first Floor Mode for a loud, fast sales floor. Find → Start → Finish, one primary action per vehicle state, mandatory FSD check-in KPIs. I overanalyzed the check-in flow until it felt obvious. Took a few wrong versions to get there.',
+    body: 'Mobile-first Floor Mode for a loud, fast sales floor. Find → Start → Finish, one primary action per vehicle state, mandatory driver-assist subscription check-in KPIs. I overanalyzed the check-in flow until it felt obvious. Took a few wrong versions to get there.',
   },
   {
     title: 'Product & Engineering',
@@ -56,7 +56,11 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background py-12 md:py-16">
       <div className="container mx-auto max-w-3xl px-4">
-        <Button variant="outline" asChild className="mb-8 rounded-xl">
+        <Button
+          variant="outline"
+          asChild
+          className="mb-8 min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-0"
+        >
           <Link href="/">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to App
@@ -64,22 +68,25 @@ export default function AboutPage() {
         </Button>
 
         <div className="mb-10 flex flex-col items-center text-center">
-          <HubLogo expanded showSubtitle className="mb-4" />
+          <HubLogo className="mb-4" />
           <p className="text-sm font-medium text-primary">Portfolio case study</p>
           <h1 className="mt-2 text-4xl font-bold tracking-tight">Demo Drive Hub</h1>
           <p className="mt-1 text-base font-medium text-primary">{PRODUCT_SUBTITLE}</p>
           <p className="mt-3 max-w-xl text-lg text-muted-foreground">
             I build where data, design, and product overlap. This app is the receipt from the showroom floor.
           </p>
+          <p className="mt-4 max-w-xl text-xs text-muted-foreground">
+            Independent portfolio project. Not affiliated with or endorsed by any automotive manufacturer.
+          </p>
         </div>
 
-        <Card className="mb-6 border-primary/20 bg-primary/5">
+        <Card className="mb-6 border-border bg-card">
           <CardHeader>
             <CardTitle className="text-lg">About Marco Serrano</CardTitle>
             <CardDescription className="text-base leading-relaxed text-foreground/80">
               Customer Experience Specialist and internal product builder in EV retail. I find operational friction,
               design around it, and ship tools advisors actually open on a busy Saturday. From Figma-level UX to
-              Firebase-backed flows that survive real floor chaos. B.S. Digital Marketing (Full Sail, expected 2027).
+              Firebase-backed flows that survive real floor chaos. B.S. Digital Marketing, expected 2027.
               Open to{' '}
               <strong className="font-semibold text-foreground">UI/UX Design</strong>,{' '}
               <strong className="font-semibold text-foreground">AI/product engineering</strong>, and{' '}
@@ -87,16 +94,21 @@ export default function AboutPage() {
               and systems thinking both matter.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-            <span className="rounded-full border border-border/60 px-2.5 py-1">Orlando, FL</span>
-            <span className="rounded-full border border-border/60 px-2.5 py-1">mserran15@gmail.com</span>
+          <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+            <span>Orlando, FL</span>
             <a
-              href="https://marco-serrano.netlify.app"
+              href="mailto:hello@serranosignal.com"
+              className="inline-flex min-h-[44px] items-center rounded-md px-1 underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-0"
+            >
+              hello@serranosignal.com
+            </a>
+            <a
+              href="https://marco-serrano.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-border/60 px-2.5 py-1 hover:text-foreground"
+              className="inline-flex min-h-[44px] items-center rounded-md px-1 underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-0"
             >
-              marco-serrano.netlify.app
+              marco-serrano.com
             </a>
           </CardContent>
         </Card>
@@ -115,9 +127,8 @@ export default function AboutPage() {
               guest waited. Pilot data later showed demos averaged 57 minutes vs the 30 everyone assumed.
             </p>
             <p>
-              Demo Drive Hub is the system that grew out of that chaos. The product stays OEM-neutral - a showroom
-              demo fleet OS for any brand. Manufacturer names appear only as origin story and case-study context, not
-              as the product brand.
+              Demo Drive Hub is the system that grew out of that chaos. The product stays OEM-neutral, built as a
+              showroom demo fleet OS for any electric vehicle brand.
             </p>
           </CardContent>
         </Card>
@@ -137,7 +148,7 @@ export default function AboutPage() {
             </p>
             <p>
               Demo Drive Hub replaces that friction with Floor Mode, Find → Start → Finish, ~30-second check-in with
-              mandatory FSD KPIs, advisor gamification, and manager dashboards. All on a phone. Still not perfect, but
+              mandatory driver-assist subscription KPIs, advisor gamification, and manager dashboards. All on a phone. Still not perfect, but
               the before/after is hard to argue with.
             </p>
           </CardContent>
@@ -234,52 +245,62 @@ export default function AboutPage() {
               keyword-based issue detection · OEM-neutral visual system
             </p>
             <p className="text-sm">
-              Independent portfolio project. Not affiliated with or endorsed by any automotive OEM. Built to show
-              full-stack product design for EV retail operations, not to pretend I run a factory floor at scale.
+              Built to demonstrate full-stack product design for EV retail operations.
             </p>
           </CardContent>
         </Card>
 
         <Card className="mb-8 border-dashed">
           <CardHeader>
-            <CardTitle className="text-base">Security and performance notes</CardTitle>
+            <CardTitle className="text-base">Security and limitations</CardTitle>
             <CardDescription>
-              Portfolio demo setup. UX and workflows first, not production multi-tenant isolation.
+              Portfolio demo scope and production boundaries.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-sm text-muted-foreground">
             <p>
-              <strong className="text-foreground">Store login.</strong> Store and manager access use httpOnly cookies
-              set by Server Actions, with optional rate limiting (8 attempts / 15 min). Session state stays off
-              tamperable client storage for the demo login flow.
+              <strong className="text-foreground">Sample demo data.</strong> This public showcase runs on isolated
+              sample advisors, vehicles, and drive history. No live showroom or customer records are used.
             </p>
             <p>
-              <strong className="text-foreground">Firestore.</strong> Anonymous Firebase Auth gates database access.
-              Rules allow any signed-in user to read/write store data, which fits a portfolio showcase. Per-store
-              isolation is enforced in the app UI, not custom claims.
+              <strong className="text-foreground">Production deployment.</strong> Running this workflow for live
+              retail stores requires per-store access controls, authenticated role enforcement at the data layer, and
+              dedicated backend isolation.
             </p>
             <p>
-              <strong className="text-foreground">Performance guardrails.</strong> Dashboard listeners cap at 500 drive
-              logs (30 days), 100 manual awards, and 50 goals. Fleet renders immediately. History and analytics show
-              skeletons until the bounded query resolves.
+              <strong className="text-foreground">Performance guardrails.</strong> Dashboard queries are bounded for
+              recent drive logs, awards, and goals so the fleet view renders immediately while history and analytics
+              resolve cleanly.
             </p>
           </CardContent>
         </Card>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
-          <Button asChild size="lg" className="rounded-xl">
+          <Button
+            asChild
+            size="lg"
+            className="min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground focus-visible:ring-offset-0"
+          >
             <Link href="/">
               <Sparkles className="mr-2 h-4 w-4" />
               Try Demo Store · Floor Mode
             </Link>
           </Button>
-          <Button asChild variant="outline" className="rounded-xl">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-0"
+          >
             <a href={NOTION_CASE_STUDY_URL} target="_blank" rel="noopener noreferrer">
               <BookOpen className="mr-2 h-4 w-4" />
               Full case study (Notion)
             </a>
           </Button>
-          <Button asChild variant="outline" className="rounded-xl">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-0"
+          >
             <a
               href="https://player.vimeo.com/video/1165516041"
               target="_blank"
@@ -289,13 +310,21 @@ export default function AboutPage() {
               Watch walkthrough
             </a>
           </Button>
-          <Button asChild variant="outline" className="rounded-xl">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-0"
+          >
             <a href="https://github.com/marcoserrano21" target="_blank" rel="noopener noreferrer">
               <Github className="mr-2 h-4 w-4" />
               GitHub
             </a>
           </Button>
-          <Button asChild variant="outline" className="rounded-xl">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-0"
+          >
             <a
               href="https://www.linkedin.com/in/marco-serrano25/"
               target="_blank"

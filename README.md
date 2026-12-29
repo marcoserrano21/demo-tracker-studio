@@ -2,7 +2,7 @@
 
 **Real-time EV demo fleet management for retail showrooms** - built, designed, and deployed as an independent portfolio project by [Marco Serrano](https://www.linkedin.com/in/marco-serrano25/).
 
-> **Independent portfolio project.** Not affiliated with or endorsed by Tesla, Inc. or any automotive manufacturer. Built to demonstrate full-stack product design for EV retail demo fleet operations.
+> **Independent portfolio project.** Not affiliated with or endorsed by any automotive manufacturer. Built to demonstrate full-stack product design for EV retail demo fleet operations.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue?logo=typescript)](https://www.typescriptlang.org/)
@@ -56,14 +56,14 @@ Maintenance issues flagged via **keyword-based pattern matching** on advisor fee
 ### Demo-to-Sale Analytics
 Track which models and trims convert after demos. Per-advisor conversion rates, purchase breakdowns by model/trim, and Copilot-of-the-Month recognition for managers.
 
-### FSD Subscription Tracking
-Keyword detection at check-in flags FSD (Supervised) monthly subscription attaches from advisor feedback. Management **FSD Orders** tab, take-rate KPIs, weekly charts, advisor attach breakdown, and coach-moment copy in Analytics. New achievements: `first-conversion`, `closer`, `hot-closer`, `fsd-closer`.
+### Driver-Assist Subscription Tracking
+Keyword detection at check-in flags driver-assist subscription attaches from advisor feedback. Includes a Management subscription orders tab, take-rate KPIs, weekly charts, advisor attach breakdown, coach-moment copy in Analytics, and conversion-focused achievements.
 
 ### Fleet Attention Strip
 Tappable chips on the fleet view filter vehicles by **low battery**, **overdue**, and **needs attention** so managers spot problems before customers do.
 
-### Optional Fleet Telemetry
-Plug-and-play **Tesla Fleet API** adapter (`TESLA_*` env vars). Managers sync live battery % and GPS from Management; vehicle cards show telemetry badges and map links when credentials are configured.
+### Optional Vehicle Telemetry API
+Plug-and-play **optional vehicle telemetry API** adapter (configured via telemetry environment variables in `.env.example`). Managers sync live battery % and GPS from Management; vehicle cards show telemetry badges and map links when credentials are configured.
 
 ### Custom Chart Builder
 14 pre-built analytics presets plus a Power BI–style chart builder with **PNG, JPG, and PDF export** - managers answer operational questions without waiting for reports.
@@ -108,7 +108,7 @@ Skip link, reduce-motion preference, font scaling, and high-contrast theme - bui
 |---|---|
 | Build timeline | Designed, built, and deployed in **~5–6 weeks** |
 | Pilot observations (not computed in-app) | **147 drives** in first **~1.5 months**; **15 advisors** in **2 weeks**; **57 min** average drive vs **30 min** assumed |
-| Estimated outcomes (label as estimates in copy) | **~50%** less admin time (not measured in app) |
+| Estimated outcome (not measured in-app) | **~50%** less admin time (estimate) |
 | Peak demand | **Weekends**, **12–2 PM** and **5 PM** |
 
 ### Pilot User Feedback
@@ -157,25 +157,25 @@ flowchart LR
   subgraph backend [Firebase_Spark_Free]
     Auth[Anonymous_Auth]
     Firestore[Firestore_Realtime]
-    Rules[Firestore_Rules_demo]
+    Rules[Data_Access_Rules]
   end
   subgraph optional [Optional]
     Redis[Upstash_Redis]
-    TeslaAPI[Tesla_Fleet_API]
+    TelemetryAPI[Optional_Vehicle_Telemetry_API]
   end
   NextJS --> Shell
   NextJS --> ServerActions
   NextJS --> Auth
   ServerActions --> RateLimit
   RateLimit --> Redis
-  ServerActions --> TeslaAPI
-  TeslaAPI --> Firestore
+  ServerActions --> TelemetryAPI
+  TelemetryAPI --> Firestore
   NextJS --> Firestore
   Auth --> Rules
   Firestore --> Rules
 ```
 
-**Demo security:** Store login uses httpOnly cookies (Server Actions + rate limiting). Firestore uses anonymous auth with permissive rules suited for a portfolio showcase - store selection is enforced in the app UI.
+**Demo scope and limitations:** This public showcase runs on sample data only. Production deployment for live retail stores requires per-store access controls enforced at the data layer.
 
 Full notes: **[`/about`](/about)**.
 
@@ -220,7 +220,7 @@ Dashboard listeners are bounded to keep Firestore reads predictable:
 | Resource | Limit |
 |---|---|
 | Drive logs (dashboard) | 500 records / 30 days |
-| FSD orders | 500 records |
+| Driver-assist subscription orders | 500 records |
 | Manual awards | 100 records |
 | Goals | 50 records |
 | History tab | 500 records per date range |
@@ -235,9 +235,9 @@ Fleet renders immediately; history and analytics show skeletons until bounded qu
 
 **Speed wins on the sales floor.** Advisors don't resist new tools; they resist unclear ones. Once check-in took under 30 seconds and fleet status was one tap away, pilot usage climbed fast.
 
-**Pilot → portfolio pivot.** I built and piloted Demo Drive Hub while working as a retail advisor in the EV space (including at Tesla). Early traction was strong - advisors onboarded, drives logged, positive feedback - but adoption plateaued without official org backing. I refined it into this public portfolio showcase with production-grade security, demo mode, and a full case study at `/about`.
+**Pilot -> portfolio pivot.** I built and piloted Demo Drive Hub while working as a retail advisor in the EV space. Early traction was strong: advisors onboarded, drives logged, and feedback was positive, but adoption plateaued without official org backing. I refined it into this public portfolio showcase with sample demo mode, honest scope notes, and a full case study at `/about`.
 
-**Security is part of the product story.** HttpOnly session cookies, optional rate limiting, and bounded queries show engineering awareness without production Firebase Admin setup.
+**Honest demo boundaries.** The public showcase runs on sample data with bounded queries and documents what production per-store deployment requires.
 
 ---
 
@@ -246,7 +246,7 @@ Fleet renders immediately; history and analytics show skeletons until bounded qu
 | Phase | Focus |
 |---|---|
 | **Now** | Offline-first PWA enhancements (partial - store Wi-Fi is unreliable) |
-| **Ready** | Plug-and-play Tesla Fleet API adapter (`TESLA_*` env vars) for live battery/GPS - sync from Management when credentials are approved |
+| **Ready** | Plug-and-play optional vehicle telemetry API adapter for live battery and GPS sync from Management when credentials are configured |
 | **Vision** | Fleet Telemetry streaming + vehicle command protocol after partner pairing |
 | **Vision** | Cross-store analytics for regional fleet and demand planning |
 
@@ -283,7 +283,7 @@ See [`.env.example`](.env.example). Key groups:
 | `DEMO_STORE_CODE` / `DEMO_STORE_PASSWORD` | One-click demo entry (defaults to isolated `demo-hub`) |
 | `MANAGER_PASSWORD_OVERRIDE_EMAIL` / `MANAGER_PASSWORD_OVERRIDE` | Optional manager override |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Optional distributed auth rate limiting |
-| `TESLA_CLIENT_ID` / `TESLA_CLIENT_SECRET` / `TESLA_REFRESH_TOKEN` / `TESLA_AUDIENCE` | Optional live fleet telemetry sync |
+| Optional vehicle telemetry API credentials (see `.env.example`) | Optional live fleet telemetry sync |
 
 Passwords are not published in this README.
 
@@ -331,9 +331,9 @@ Full product walkthrough: [Demo Drive Hub - Vimeo Walkthrough](https://player.vi
 
 - GitHub: [github.com/marcoserrano21](https://github.com/marcoserrano21)
 - LinkedIn: [linkedin.com/in/marco-serrano25](https://www.linkedin.com/in/marco-serrano25/)
-- Portfolio: [marco-serrano.netlify.app](https://marco-serrano.netlify.app)
+- Portfolio: [marco-serrano.com](https://marco-serrano.com)
 - Walkthrough: [player.vimeo.com/video/1165516041](https://player.vimeo.com/video/1165516041)
 
-> **Independent portfolio project.** Not affiliated with or endorsed by Tesla, Inc. or any automotive manufacturer.
+> **Independent portfolio project.** Not affiliated with or endorsed by any automotive manufacturer.
 
 Portfolio demonstration project. All rights reserved by Marco Serrano.

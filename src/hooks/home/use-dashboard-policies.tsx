@@ -32,6 +32,7 @@ export function useDashboardPolicies({
   const router = useRouter();
   const [previousAchievementCount, setPreviousAchievementCount] = useState(0);
   const checkedInRef = useRef<Set<string>>(new Set());
+  const overdueBaselineRef = useRef(false);
 
   useEffect(() => {
     if (!vehicles.length || !currentAdvisor) return;
@@ -39,12 +40,21 @@ export function useDashboardPolicies({
     const notifiedVehicles = new Set(
       JSON.parse(sessionStorage.getItem('notified-overdue-vehicles') || '[]') as string[]
     );
-    let delay = 0;
+    // First snapshot is the baseline: vehicles already overdue on entry get the
+    // calm banner only, never a popup stack. Toasts are reserved for vehicles
+    // that become overdue while the user is already in the app.
+    const isBaseline = !overdueBaselineRef.current;
+    overdueBaselineRef.current = true;
+    let delay = 6500;
 
     vehicles.forEach((vehicle) => {
       if (vehicle.status === 'On Demo' && vehicle.driveStartedAt && vehicle.expectedDuration) {
         const endTime = vehicle.driveStartedAt + vehicle.expectedDuration * 60 * 1000;
         if (Date.now() > endTime && !notifiedVehicles.has(vehicle.id)) {
+          if (isBaseline) {
+            notifiedVehicles.add(vehicle.id);
+            return;
+          }
           setTimeout(() => {
             toast({
               title: 'Vehicle Overdue',
