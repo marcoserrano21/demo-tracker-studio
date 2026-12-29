@@ -11,6 +11,7 @@ import { List, Calendar, PlusCircle, Filter, Search, SortAsc } from 'lucide-reac
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { CalendarClock, Clock, Car } from 'lucide-react';
 import CheckoutSheet from './checkout-sheet';
+import { SampleDataNote } from './sample-data-note';
 import { Badge } from './ui/badge';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
@@ -147,13 +148,14 @@ export default function Schedule({ driveLogs, storeCode, vehicles, advisors, cur
                   Schedule
                 </h1>
                 <p className="text-muted-foreground text-sm lg:text-base">{storeName} drive management</p>
+                <SampleDataNote storeCode={storeCode} />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <Button 
                 onClick={() => setCheckoutOpen(true)} 
-                className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl px-6"
+                className="min-h-11 rounded-xl px-6"
                 size="lg"
               >
                 <PlusCircle className="mr-2 h-5 w-5" />

@@ -19,12 +19,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { detectIssuesFromKeywords } from '@/lib/issue-keywords';
 import { detectFsdSubscriptionFromKeywords } from '@/lib/fsd-keywords';
 import { calculateHabitStreak, calculateDemoDayStreak } from '@/lib/habit-streak';
-import {
-  estimateDemoEndBattery,
-  findActiveDriveLog,
-  getDemoBatteryDropPercent,
-  getDriveStartDate,
-} from '@/lib/drive-log-utils';
+import { findActiveDriveLog, getDriveStartDate } from '@/lib/drive-log-utils';
 import { cn } from '@/lib/utils';
 import { awardXP } from '@/lib/xp-client';
 import { calculateDriveXP, countParagraphs } from '@/lib/xp-system';
@@ -113,13 +108,6 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
   const resolvedDriveLog = driveLog ?? findActiveDriveLog(vehicle, driveLogs);
   const isDemoCheckin = vehicle.status !== 'Charging' && resolvedDriveLog?.purpose === 'Demo';
   const checkoutBattery = resolvedDriveLog?.startBattery ?? vehicle.batteryLevel;
-  const driveStartDate = getDriveStartDate(resolvedDriveLog?.startTime);
-  const elapsedMinutes =
-    driveStartDate != null ? Math.max(0, (Date.now() - driveStartDate.getTime()) / 60_000) : null;
-  const batteryDropPercent = getDemoBatteryDropPercent(elapsedMinutes);
-  const autoEndBattery = estimateDemoEndBattery(checkoutBattery, {
-    startTime: resolvedDriveLog?.startTime,
-  });
   const fleetFsdHint = vehicle.fsdActiveTelemetry === true;
 
   useEffect(() => {
@@ -137,15 +125,9 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
 
   useEffect(() => {
     if (!isOpen) return;
-    // Prefill from duration-based estimate; picker stays editable.
-    if (vehicle.status === 'Charging') {
-      setEndBattery(vehicle.batteryLevel);
-    } else {
-      const activeLog = driveLog ?? findActiveDriveLog(vehicle, driveLogs);
-      const start = activeLog?.startBattery ?? vehicle.batteryLevel;
-      setEndBattery(estimateDemoEndBattery(start, { startTime: activeLog?.startTime }));
-    }
-  }, [isOpen, vehicle, driveLog, driveLogs]);
+    // Single source of truth: the fleet card battery level.
+    setEndBattery(vehicle.batteryLevel);
+  }, [isOpen, vehicle]);
 
   useEffect(() => {
     const detected = detectFsdSubscriptionFromKeywords(feedbackText);
@@ -245,13 +227,11 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
       return;
     }
 
-    // Prefill uses duration-based drop; advisors can override via the picker.
     const formBattery = formData.get('endBattery');
-    const startBattery = activeDriveLog.startBattery ?? vehicle.batteryLevel;
     const numericEndBattery =
       formBattery !== null && formBattery !== ''
         ? Number(formBattery)
-        : estimateDemoEndBattery(startBattery, { startTime: activeDriveLog.startTime });
+        : vehicle.batteryLevel;
 
     if (!Number.isFinite(numericEndBattery) || numericEndBattery < 0 || numericEndBattery > 100) {
         toast({ variant: 'destructive', title: 'Error', description: 'Enter a valid battery level (0–100).' });
@@ -356,7 +336,7 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
       setIsOpen(false);
       toast({
         title: 'Drive logged',
-        description: 'Fleet updated. FSD logged.',
+        description: 'Fleet updated. Driver-assist logged.',
       });
       setIsLoading(false);
       return;
@@ -431,7 +411,7 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
         setIsOpen(false);
         toast({
           title: 'Drive logged',
-          description: 'Fleet updated · FSD logged · performance updated.',
+          description: 'Fleet updated · driver-assist logged · performance updated.',
         });
 
         if (activeDriveLog.purpose === 'Demo') {
@@ -514,11 +494,7 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
               <DriveFlowFieldHeader
                 icon={Battery}
                 title="Battery level"
-                hint={
-                  vehicle.status === 'Charging'
-                    ? 'Match the charge shown on the vehicle screen'
-                    : `Defaults to checkout −${batteryDropPercent}% · adjust if needed`
-                }
+                hint={`Matches the fleet card at ${vehicle.batteryLevel}% · adjust only if the vehicle screen differs`}
                 required
               />
               <BatteryLevelPicker
@@ -526,11 +502,7 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
                 value={endBattery}
                 onChange={setEndBattery}
                 min={0}
-                hint={
-                  vehicle.status === 'Charging'
-                    ? 'Record the charge level when charging completes.'
-                    : `Pre-filled at ${autoEndBattery}% (${checkoutBattery}% − ${batteryDropPercent}). Change only if the screen shows a different level.`
-                }
+                hint={`Checked out at ${checkoutBattery}%. Current fleet level is ${vehicle.batteryLevel}%.`}
               />
             </DriveFlowSection>
 
@@ -547,12 +519,12 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
                     value={feedbackText}
                     onChange={(e) => setFeedbackText(e.target.value)}
                     placeholder="Customer loved acceleration. Slight rattle noted…"
-                    className="min-h-[108px] rounded-xl border border-border/60 bg-background/80 resize-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                    className="min-h-[72px] rounded-xl border border-border/60 bg-background/80 resize-none focus-visible:ring-2 focus-visible:ring-primary/20"
                   />
                   {fsdDetectedFromFeedback && (
                     <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                       <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                      FSD subscription detected from feedback - set to Y
+                      Driver-assist subscription detected from feedback - set to Y
                     </p>
                   )}
                 </DriveFlowSection>
@@ -608,20 +580,20 @@ export default function CheckinSheet({ isOpen, setIsOpen, vehicle, advisors = []
                   <DriveFlowFieldHeader
                     icon={ShoppingBag}
                     title="Sales outcome"
-                    hint="Optional - purchase + FSD-sub can be filled now or later in History"
+                    hint="Optional - purchase and driver-assist subscription can be filled now or later in History"
                   />
                   <div className="space-y-4">
                     {fleetFsdHint && (
                       <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                         <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                        Fleet API suggested FSD was active during this drive
+                        Vehicle telemetry suggested driver-assist was active during this drive
                       </p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      FSD (Supervised) is logged as activated for every completed demo.
+                      Driver-assist is logged as activated for every completed demo.
                     </p>
                     <KpiChoiceRow
-                      label="FSD subscription attached to order"
+                      label="Driver-assist subscription attached to order"
                       value={fsdSubscriptionAttached}
                       options={[
                         { value: 'Y', label: 'Y' },
