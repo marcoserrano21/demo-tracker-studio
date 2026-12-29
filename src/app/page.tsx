@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, Suspense } from 'react';
+import { useCallback, useEffect, useState, Suspense } from 'react';
 import type { Advisor, Store, UserRole, Vehicle } from '@/lib/types';
 import { resolveStoreByCode } from '@/lib/data';
 import StoreSelector from '@/components/store-selector';
@@ -165,10 +165,53 @@ function HomePageContent() {
     });
   }, []);
 
+  // Note: a missing advisor is not a loading state. The advisor selector
+  // below handles it; gating on it here trapped returning sessions whose
+  // saved advisor no longer exists on the skeleton forever.
   const pageIsLoading =
     isLoading ||
     (!isLocalDemoClient() && isUserLoading) ||
-    (currentStore && (areAdvisorsLoading || areVehiclesLoading || !currentAdvisor));
+    (currentStore && (areAdvisorsLoading || areVehiclesLoading));
+
+  const [loadTimedOut, setLoadTimedOut] = useState(false);
+  useEffect(() => {
+    if (!pageIsLoading) {
+      setLoadTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setLoadTimedOut(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, [pageIsLoading]);
+
+  if (pageIsLoading && loadTimedOut) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background p-6">
+        <div className="w-full max-w-md space-y-4 text-center" role="alert">
+          <h1 className="text-xl font-semibold">This is taking longer than it should</h1>
+          <p className="text-sm text-muted-foreground">
+            Your saved session may be stale. Try again, or reset the session
+            and start from the demo store.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="min-h-11 rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground"
+            >
+              Try again
+            </button>
+            <button
+              type="button"
+              onClick={clearStore}
+              className="min-h-11 rounded-md border px-5 py-2 font-medium"
+            >
+              Reset session
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (pageIsLoading) {
     return <DashboardLoadingSkeleton />;
