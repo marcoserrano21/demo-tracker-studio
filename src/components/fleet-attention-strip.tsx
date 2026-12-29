@@ -32,21 +32,21 @@ export function FleetAttentionStrip({
       count: lowBattery.length,
       label: 'Low battery',
       icon: BatteryLow,
-      className: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400',
+      className: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
     },
     {
       id: 'overdue' as const,
       count: overdue.length,
       label: 'Overdue',
       icon: Clock,
-      className: 'border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-400',
+      className: 'bg-orange-500/15 text-orange-800 dark:text-orange-300',
     },
     {
       id: 'Needs Attention' as const,
       count: needsAttention.length,
       label: 'Needs attention',
       icon: AlertTriangle,
-      className: 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400',
+      className: 'bg-red-500/15 text-red-800 dark:text-red-300',
     },
   ].filter((c) => c.count > 0);
 
@@ -69,9 +69,9 @@ export function FleetAttentionStrip({
             variant="outline"
             size="sm"
             className={cn(
-              'h-8 gap-1.5 rounded-lg border text-xs font-medium',
+              'min-h-11 gap-1.5 rounded-lg border-transparent text-xs font-medium',
               chip.className,
-              isActive && 'ring-2 ring-primary ring-offset-1',
+              isActive && 'bg-primary text-primary-foreground hover:bg-primary',
             )}
             onClick={() => onFilterStatus?.(chip.id)}
           >
