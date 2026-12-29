@@ -1,126 +1,69 @@
-// Service Worker for PWA - Enhanced Offline Support
-const CACHE_NAME = 'demo-drive-hub-v4';
+// Service worker: network-first navigations, cache-first hashed assets only.
+// HTML is never cached, so a deploy can never serve a stale shell that
+// references chunks from a previous build.
+const CACHE_NAME = 'demo-drive-hub-v5';
 const OFFLINE_URL = '/offline.html';
-const RUNTIME_CACHE = 'demo-drive-hub-runtime-v4';
-const IMAGE_CACHE = 'demo-drive-hub-images-v4';
 
-// Assets to cache immediately
-const urlsToCache = [
-  '/offline.html',
-];
-
-// Install event - cache essential assets
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('Service Worker: Caching essential assets');
-      // Use addAll with error handling
-      return Promise.all(
-        urlsToCache.map(url => {
-          return cache.add(url).catch(err => {
-            console.warn(`Failed to cache ${url}:`, err);
-          });
-        })
-      );
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.add(OFFLINE_URL)).catch(() => {})
   );
   self.skipWaiting();
 });
 
-// Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME && cacheName !== RUNTIME_CACHE && cacheName !== IMAGE_CACHE) {
-            console.log('Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys()
+      .then((names) => Promise.all(
+        names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch event - serve from cache, fallback to network
 self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests
-  if (event.request.method !== 'GET') return;
+  const { request } = event;
+  if (request.method !== 'GET') return;
 
-  // Skip Firebase, Firestore, and external API requests - let them pass through completely
-  const url = event.request.url;
-  if (
-    url.includes('firestore.googleapis.com') ||
-    url.includes('firebase.googleapis.com') ||
-    url.includes('firebaseapp.com') ||
-    url.includes('firebasestorage.googleapis.com') ||
-    url.includes('google-analytics.com') ||
-    url.includes('googleapis.com')
-  ) {
-    // Don't intercept Firebase requests at all
-    return fetch(event.request);
-  }
+  const url = new URL(request.url);
+  // Only handle same-origin requests. Firebase, analytics, and every other
+  // external call pass through untouched.
+  if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      // Cache hit - return response
-      if (response) {
-        return response;
-      }
-
-      return fetch(event.request)
-        .then((response) => {
-          // Don't cache if request failed or returned an error status
-          if (!response || response.status >= 400 || response.type === 'error') {
-            return response;
-          }
-
-          // Only cache successful responses from our origin
-          if (response.type !== 'basic' && response.type !== 'cors') {
-            return response;
-          }
-
-          // Clone the response
-          const responseToCache = response.clone();
-
-          // Cache images and static assets
-          if (
-            event.request.url.match(/\.(jpg|jpeg|png|gif|svg|webp|avif|woff|woff2|ttf)$/) ||
-            event.request.url.includes('/_next/static/')
-          ) {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache).catch(err => {
-                console.warn('Failed to cache:', event.request.url, err);
-              });
-            });
-          }
-
-          return response;
-        })
-        .catch((error) => {
-          console.warn('Fetch failed for:', event.request.url, error);
-          // Network failed, return offline page for navigation requests
-          if (event.request.mode === 'navigate') {
-            return caches.match(OFFLINE_URL);
-          }
-          // For other requests, just let the error propagate
-          throw error;
+  // Navigations: network first, offline page only when truly offline.
+  // Always resolve with a real Response, never undefined.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const offline = await caches.match(OFFLINE_URL);
+        return offline || new Response('You are offline. Reconnect and try again.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain' },
         });
-    })
-  );
-});
-
-// Background sync for offline actions
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-vehicles') {
-    event.waitUntil(syncVehicleData());
+      })
+    );
+    return;
   }
-});
 
-async function syncVehicleData() {
-  // This will be triggered when connection is restored
-  console.log('Syncing vehicle data...');
-  // Implementation handled by app
-}
+  // Hashed build assets and images: cache first, they are immutable.
+  const isHashedAsset = url.pathname.startsWith('/_next/static/');
+  const isImage = /\.(jpg|jpeg|png|gif|svg|webp|avif|ico)$/.test(url.pathname);
+  if (isHashedAsset || isImage) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // Everything else (RSC payloads, API routes, analytics beacons, fonts
+  // outside _next/static): network only, never intercepted or cached.
+});
