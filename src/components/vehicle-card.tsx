@@ -152,7 +152,6 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
     const cardClasses = cn(
         "grid grid-rows-[auto_1fr_auto] h-full overflow-hidden select-none",
         !reduceMotion && "transition-all duration-350 ease-out",
-        isOverdue && 'glow-overdue',
         {
             'holographic-card': !reduceMotion && cardHoverEffect === 'holographic',
         }
@@ -163,7 +162,7 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
             type="button"
             variant="destructive"
             size="sm"
-            className={cn("flex-1", !reduceMotion && 'glow-on-hover')}
+            className="min-h-11 flex-1"
             onClick={() => setFixAttentionOpen(true)}
         >
             <Wrench className="mr-2 h-4 w-4" aria-hidden />
@@ -193,7 +192,7 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
         }
 
         return (
-            <Button {...commonProps} variant={needsAttention ? "destructive" as "destructive" : "default" as "default"} className={cn(commonProps.className, !reduceMotion && 'glow-on-hover')}>
+            <Button {...commonProps} variant={needsAttention ? "destructive" as "destructive" : "default" as "default"} className={cn(commonProps.className, 'min-h-11')}>
                  {isButtonDisabled ? <Ban className="mr-2 h-4 w-4" /> : vehicle.status === 'On Demo' ? <CalendarDays className="mr-2 h-4 w-4" /> : <ChevronRight className="mr-2 h-4 w-4" />}
                 {needsAttention ? 'Needs Attention' : isReservedSoon ? 'Scheduled' : isDemoDisabled && vehicle.status !== 'On Demo' ? 'Low Battery' : vehicle.status === 'On Demo' ? 'Schedule Next' : 'Start'}
             </Button>
@@ -226,26 +225,22 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
                       syncedAt={vehicle.telemetrySyncedAt as number | undefined}
                     />
                     {canCheckin ? (
-                        <div className="group checkout-button-pop w-full flex justify-end items-center gap-2 cursor-pointer" onClick={() => setCheckinOpen(true)}>
-                            <span className="text-sm font-medium">{vehicle.status === 'Charging' ? 'Complete charging' : 'Finish'}</span>
-                            <div className="h-8 w-8 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center">
-                                <ChevronRight className="h-5 w-5 checkout-button-icon" />
-                            </div>
-                        </div>
+                        <Button className="w-full min-h-11" variant="secondary" size="sm" onClick={() => setCheckinOpen(true)}>
+                            {vehicle.status === 'Charging' ? 'Complete charging' : 'Finish'}
+                            <ChevronRight className="ml-1 h-4 w-4" aria-hidden />
+                        </Button>
                     ) : canFixAttention ? (
-                        <Button className="w-full h-8" variant="destructive" size="sm" onClick={() => setFixAttentionOpen(true)}>
+                        <Button className="w-full min-h-11" variant="destructive" size="sm" onClick={() => setFixAttentionOpen(true)}>
                             <Wrench className="mr-2 h-4 w-4" aria-hidden />
                             Fix attention
                         </Button>
                     ) : canCheckout ? (
-                        <div className="group checkout-button-pop w-full flex justify-end items-center gap-2 cursor-pointer" onClick={() => setCheckoutOpen(true)}>
-                            <span className="text-sm font-medium">{vehicle.status === 'On Demo' ? 'Schedule' : 'Start'}</span>
-                            <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                                <ChevronRight className="h-5 w-5 checkout-button-icon" />
-                            </div>
-                        </div>
+                        <Button className="w-full min-h-11" size="sm" onClick={() => setCheckoutOpen(true)} disabled={isButtonDisabled}>
+                            Start
+                            <ChevronRight className="ml-1 h-4 w-4" aria-hidden />
+                        </Button>
                     ) : (
-                         <Button className="w-full h-8" disabled variant="destructive">
+                         <Button className="w-full min-h-11" disabled variant="destructive">
                             <Ban className="mr-2 h-4 w-4" />
                             {vehicle.status}
                         </Button>
@@ -292,7 +287,7 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
     return (
         <>
             <Card ref={cardRef} id={`vehicle-${vehicle.id}`} className={cardClasses}>
-                <CardHeader className="relative p-0 h-48 sm:h-56 w-full">
+                <CardHeader className="relative p-0 h-36 sm:h-44 w-full">
                     <VehiclePhoto
                         src={getVehicleImage(vehicle.model, vehicle.trim)}
                         alt={`${vehicle.model} ${vehicle.trim}`}
@@ -307,13 +302,10 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
                         </div>
                         <div className="flex flex-col items-end gap-1">
                             <StatusBadge status={getStatus()} />
-                            {vehicle.status === 'Available' && upcomingSchedule && !isDemoDisabled && (
-                                 <StatusBadge status='Scheduled' />
-                            )}
                         </div>
                     </div>
                 </CardHeader>
-                <CardContent className="p-4 grid grid-rows-[auto_1fr_auto] gap-3 sm:gap-4 flex-grow">
+                <CardContent className="p-3 sm:p-4 grid grid-rows-[auto_1fr_auto] gap-2 sm:gap-3 flex-grow">
                      <div className="space-y-2 text-xs sm:text-sm">
                         <div className="flex justify-between items-start">
                             <div className={cn(
@@ -348,7 +340,7 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
                             </div>
                         </div>
                          <div className={cn(
-                            "grid grid-cols-1 gap-y-2 transition-all duration-500 ease-out origin-top",
+                            "grid grid-cols-2 gap-x-3 gap-y-1.5 transition-all duration-500 ease-out origin-top",
                             (!isCarousel || (isCarousel && showCarouselDetails)) 
                                 ? "opacity-100 scale-100 max-h-[500px]" 
                                 : "opacity-0 scale-95 max-h-0 overflow-hidden pointer-events-none"
@@ -372,7 +364,7 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
                         </div>
                     </div>
                     
-                    <div className="min-h-[66px] flex flex-col justify-center space-y-2 text-xs sm:text-sm">
+                    <div className="flex flex-col justify-center space-y-1.5 text-xs sm:text-sm">
                         {vehicle.status === 'On Demo' && (currentDriveLog?.coPilot || checkoutStartedAt) && (
                             <>
                                 {currentDriveLog?.coPilot && (
@@ -407,9 +399,9 @@ function VehicleCardItem({ vehicle, advisors, currentAdvisor, storeCode, userRol
                 </CardContent>
                 <CardFooter className="p-2 sm:p-4 mt-auto flex flex-wrap items-center gap-2">
                     {canFixAttention && <FixAttentionButton />}
-                    {!needsAttention && canCheckout && <CheckoutButton />}
+                    {!needsAttention && canCheckout && !canCheckin && <CheckoutButton />}
                     {canCheckin && (
-                        <Button variant="secondary" size="sm" className={cn("flex-1", buttonHoverEffect !== 'arrow' && 'glow-on-hover secondary')} onClick={() => setCheckinOpen(true)}>
+                        <Button variant="secondary" size="sm" className="min-h-11 flex-1" onClick={() => setCheckinOpen(true)}>
                            {vehicle.status === 'Charging' ? 'Complete Charging' : 'Finish'}
                         </Button>
                     )}
