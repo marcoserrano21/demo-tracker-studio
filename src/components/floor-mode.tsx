@@ -8,7 +8,6 @@ import CheckoutSheet from './checkout-sheet';
 import CheckinSheet from './checkin-sheet';
 import { FixAttentionDialog } from './fix-attention-dialog';
 import { OverdueNudgeBanner } from './overdue-nudge-banner';
-import { LowBatteryQueue } from './low-battery-queue';
 import { EmptyState } from './empty-state';
 import { VehiclePhoto } from './vehicle-photo';
 import { getVehicleImage, normalizeTrim } from '@/lib/data';
@@ -30,13 +29,13 @@ const STATUS_PRIORITY: Record<VehicleStatus, number> = {
 };
 
 const STATUS_SURFACE: Record<VehicleStatus | 'Not Available', string> = {
-  Available: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-  'On Demo': 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30',
-  Charging: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30',
-  Scheduled: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/30',
-  'Needs Attention': 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30',
+  Available: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-transparent',
+  'On Demo': 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-transparent',
+  Charging: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-transparent',
+  Scheduled: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-transparent',
+  'Needs Attention': 'bg-red-500/15 text-red-600 dark:text-red-400 border-transparent',
   Sold: 'bg-muted text-muted-foreground border-border',
-  'Not Available': 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30',
+  'Not Available': 'bg-red-500/15 text-red-600 dark:text-red-400 border-transparent',
 };
 
 interface FloorModeProps {
@@ -358,7 +357,7 @@ export default function FloorMode({
           </h2>
           <p className="text-sm text-muted-foreground">
             {finishOnly
-              ? 'One tap to Finish - log FSD and update the fleet.'
+              ? 'One tap to Finish and update the fleet.'
               : 'Available first. One action per vehicle.'}
           </p>
         </div>
@@ -392,7 +391,6 @@ export default function FloorMode({
             vehicles={vehicles}
             onGoFinish={onNavigateTab ? () => onNavigateTab('finish') : undefined}
           />
-          <LowBatteryQueue vehicles={vehicles} onCharge={(v) => setChargeVehicle(v)} />
         </>
       )}
 
