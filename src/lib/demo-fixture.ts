@@ -18,9 +18,9 @@ const DEMO_ADVISOR_NAMES = [
 
 const FEEDBACK_SAMPLES = [
   'Customer loved the acceleration and one-pedal driving.',
-  'Great demo - they are comparing trims this weekend. FSD subscribed.',
+  'Great demo - they are comparing trims this weekend. Driver-assist subscribed.',
   'Smooth highway merge impressed the family.',
-  'Charging stop went well; customer asked about home install. Full self-driving attached.',
+  'Charging stop went well; customer asked about home install. Driver-assist attached.',
   'Quiet cabin and screen UX were the highlights.',
 ];
 
@@ -162,8 +162,8 @@ export function buildDemoDriveLogs(
 ): DriveLog[] {
   const logs: DriveLog[] = [];
   const advisorNames = advisors.map((a) => a.name);
-  const purposes: DriveLog['purpose'][] = ['Demo', 'Demo', 'Demo', 'Charging', 'Scheduled'];
-  const durations = [57, 60, 1440, 2880];
+  const purposes: DriveLog['purpose'][] = ['Demo', 'Demo', 'Demo', 'Charging', 'Demo'];
+  const durations = [52, 57, 63, 48, 71, 57];
   const now = Date.now();
 
   for (let i = 0; i < 48; i++) {
@@ -179,7 +179,7 @@ export function buildDemoDriveLogs(
     const end = new Date(start.getTime() + durationMs);
     const startBattery = 55 + (i % 40);
     const endBattery = Math.max(12, startBattery - (purpose === 'Charging' ? -25 : 8 + (i % 15)));
-    const isCompleted = i > 2;
+    const isCompleted = true;
     const rating = purpose === 'Demo' && isCompleted ? (i % 5 === 0 ? 4 : 5) : undefined;
     const customerPurchased = purpose === 'Demo' && isCompleted && i % 7 === 0;
     const fsdSubscribed =
@@ -241,6 +241,36 @@ export function buildDemoDriveLogs(
     expectedDuration: 120,
     startBattery: 22,
   });
+
+  // Future bookings so Schedule agrees with the Scheduled vehicle on Fleet.
+  const atHour = (daysAhead: number, hour: number) => {
+    const d = new Date(now + daysAhead * 24 * 60 * 60 * 1000);
+    d.setHours(hour, 0, 0, 0);
+    return d.getTime();
+  };
+  const firstSlot = atHour(0, 16) > now + 60 * 60 * 1000 ? atHour(0, 16) : atHour(1, 10);
+  const scheduledSpecs = [
+    { id: 'demo-log-sched-01', vehicle: vehicles[6], startMs: firstSlot, coPilot: 'Bob Williams' },
+    { id: 'demo-log-sched-02', vehicle: vehicles[0], startMs: atHour(1, 14), coPilot: 'Diana Miller' },
+    { id: 'demo-log-sched-03', vehicle: vehicles[3], startMs: atHour(2, 11), coPilot: 'Alice Johnson' },
+  ];
+  for (const spec of scheduledSpecs) {
+    logs.push({
+      id: spec.id,
+      vehicleId: spec.vehicle.id,
+      vehicleModel: spec.vehicle.model,
+      vehicleTrim: spec.vehicle.trim,
+      vehicleVin: spec.vehicle.vin,
+      vehicleSeats: spec.vehicle.seats,
+      coPilot: spec.coPilot,
+      advisorIn: spec.coPilot,
+      purpose: 'Scheduled',
+      startTime: Timestamp.fromDate(new Date(spec.startMs)),
+      expectedDuration: 57,
+      startBattery: spec.vehicle.batteryLevel,
+      feedback: '',
+    });
+  }
 
   return logs;
 }

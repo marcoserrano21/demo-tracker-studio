@@ -1,5 +1,6 @@
 'use client';
 
+import { SampleDataNote } from './sample-data-note';
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import type { Advisor, DriveLog, Vehicle, ManualAward, SentimentLabel, Goal } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
@@ -176,13 +177,17 @@ export default function MyHub({ advisor, driveLogs, vehicles, advisors, storeCod
 
 
   const recentAdvisorLogs = useMemo(() => {
-    if (!allAdvisorLogs) return [];
+    // Fall back to the dashboard drive logs (local demo / query not ready)
+    // so My Hub never contradicts Fleet with a false zero.
+    const source = allAdvisorLogs && allAdvisorLogs.length > 0
+      ? allAdvisorLogs
+      : driveLogs.filter(log => log.coPilot === advisor.name);
     const thirtyDaysAgo = subDays(new Date(), 30);
-    return allAdvisorLogs.filter(log => {
+    return source.filter(log => {
       const logDate = getDriveDate(log);
       return logDate >= thirtyDaysAgo;
     });
-  }, [allAdvisorLogs]);
+  }, [allAdvisorLogs, driveLogs, advisor.name]);
 
 
   const advisorLogs = useMemo(() => {
@@ -590,6 +595,7 @@ export default function MyHub({ advisor, driveLogs, vehicles, advisors, storeCod
             <p className="text-muted-foreground mt-1 text-sm sm:text-base">
               You've completed {drivesThisMonth} drives in the last 30 days.
             </p>
+            <SampleDataNote storeCode={storeCode} />
             <TrendIndicator />
           </div>
         </div>
@@ -714,7 +720,7 @@ export default function MyHub({ advisor, driveLogs, vehicles, advisors, storeCod
                   </div>
                 </div>
 
-                {/* FSD Attaches */}
+                {/* Driver-assist attaches */}
                 <div className="group relative overflow-hidden">
                   <div className="relative p-2 sm:p-3 bg-gradient-to-br from-sky-500/8 via-cyan-400/4 to-transparent rounded-lg sm:rounded-xl border border-sky-500/20 transition-all duration-300 hover:border-sky-500/40 hover:shadow-lg hover:shadow-sky-500/10">
                     <div className="flex items-center justify-between mb-1.5 sm:mb-2">
@@ -723,7 +729,7 @@ export default function MyHub({ advisor, driveLogs, vehicles, advisors, storeCod
                       </div>
                       <div className="text-right">
                         <div className="text-lg sm:text-xl font-bold">{userStats.fsdAttaches}</div>
-                        <div className="text-[10px] sm:text-xs font-medium text-muted-foreground">FSD Attaches</div>
+                        <div className="text-[10px] sm:text-xs font-medium text-muted-foreground">Driver-assist attaches</div>
                       </div>
                     </div>
                     <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Subscriptions</p>
@@ -760,7 +766,7 @@ export default function MyHub({ advisor, driveLogs, vehicles, advisors, storeCod
                         </div>
                       </div>
                       <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
-                        On-time + FSD-sub · best {personalBests.longestStreak}
+                        On-time + driver-assist · best {personalBests.longestStreak}
                       </p>
                     </div>
                   </div>

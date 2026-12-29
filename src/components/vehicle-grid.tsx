@@ -24,10 +24,11 @@ import { Table, TableBody, TableHeader, TableRow, TableHead } from './ui/table';
 import VehicleCarousel from './vehicle-carousel';
 import { FleetAttentionStrip } from './fleet-attention-strip';
 import { OverdueNudgeBanner } from './overdue-nudge-banner';
-import { LowBatteryQueue } from './low-battery-queue';
 import { isOverdueVehicle } from '@/lib/overdue';
 import { EmptyState } from './empty-state';
 import CheckoutSheet from './checkout-sheet';
+import { ResetSampleFleet } from './reset-sample-fleet';
+import { DEMO_STORE_CODE } from '@/lib/demo-store';
 import { Car } from 'lucide-react';
 
 interface VehicleGridProps {
@@ -245,7 +246,7 @@ export default function VehicleGrid({ vehicles, advisors, currentAdvisor, storeC
     }, [vehicles, searchTerm, statusFilter, sortKey, trimFilter, exteriorColorFilter, interiorColorFilter, wheelFilter, driveLogs, attentionFilter]);
     
     const gridUlClass = cn(
-        'grid grid-cols-1 gap-4 sm:gap-6',
+        'grid grid-cols-1 gap-3 sm:gap-4',
         {
             'card-list blur-effect':
                 currentAdvisor.cardHoverEffect === 'blur' && (fleetView === 'grid' || fleetView === 'compact'),
@@ -334,25 +335,30 @@ export default function VehicleGrid({ vehicles, advisors, currentAdvisor, storeC
 
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <div className="space-y-2 mb-6">
                  <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <div className="flex flex-col">
                       <div className="text-3xl font-bold tracking-tight">Find · {advisorName}</div>
                       <div className="text-muted-foreground">Floor availability for {storeName}. Available first - Start a demo in one tap.</div>
                     </div>
-                    {onNavigateTab ? (
-                      <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => onNavigateTab('finish')}>
-                        Floor view (Finish)
-                      </Button>
-                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {storeCode === DEMO_STORE_CODE ? (
+                        <span className="text-xs font-medium text-muted-foreground">Sample data</span>
+                      ) : null}
+                      <ResetSampleFleet storeCode={storeCode} />
+                      {onNavigateTab ? (
+                        <Button type="button" variant="outline" size="sm" className="min-h-11 shrink-0" onClick={() => onNavigateTab('finish')}>
+                          Floor view (Finish)
+                        </Button>
+                      ) : null}
+                    </div>
                 </div>
             </div>
             <OverdueNudgeBanner
               vehicles={vehicles}
               onGoFinish={onNavigateTab ? () => onNavigateTab('finish') : undefined}
             />
-            <LowBatteryQueue vehicles={vehicles} onCharge={(v) => setChargeVehicle(v)} />
             <FleetAttentionStrip
               vehicles={vehicles}
               activeFilter={attentionFilter}
@@ -386,7 +392,7 @@ export default function VehicleGrid({ vehicles, advisors, currentAdvisor, storeC
                     type="button"
                     variant={fleetView === value ? 'secondary' : 'ghost'}
                     size="sm"
-                    className="h-9 gap-1.5 px-2.5"
+                    className="min-h-11 gap-1.5 px-2.5"
                     onClick={() => handleFleetViewChange(value)}
                     aria-label={`${label} view`}
                     aria-pressed={fleetView === value}

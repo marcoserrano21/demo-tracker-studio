@@ -53,7 +53,7 @@ export function OverdueNudgeBanner({ vehicles, onGoFinish, className }: OverdueN
     <div
       role="alert"
       className={cn(
-        'flex flex-col gap-2 rounded-xl border border-orange-500/40 bg-orange-500/10 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col gap-2 rounded-xl bg-orange-500/10 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between',
         className,
       )}
     >
