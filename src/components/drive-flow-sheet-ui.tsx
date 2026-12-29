@@ -52,7 +52,7 @@ export function DriveFlowHeader({
   description: string;
 }) {
   return (
-    <SheetHeader className="shrink-0 px-4 sm:px-6 pt-5 pb-4 space-y-3 border-b border-border/50 bg-card/20">
+    <SheetHeader className="shrink-0 px-4 sm:px-6 pt-4 pb-3 space-y-2 border-b border-border/50 bg-card/20">
       <div className="flex items-start gap-3 pr-8">
         <div
           className={cn(
@@ -76,10 +76,10 @@ export function DriveFlowHeader({
 }
 
 function batteryTone(level: number) {
-  if (level >= 80) return 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20';
-  if (level >= 50) return 'text-sky-600 bg-sky-500/10 border-sky-500/20';
-  if (level >= 15) return 'text-amber-600 bg-amber-500/10 border-amber-500/20';
-  return 'text-red-600 bg-red-500/10 border-red-500/20';
+  if (level >= 80) return 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15';
+  if (level >= 50) return 'text-sky-700 dark:text-sky-300 bg-sky-500/15';
+  if (level >= 15) return 'text-amber-800 dark:text-amber-300 bg-amber-500/15';
+  return 'text-red-700 dark:text-red-300 bg-red-500/15';
 }
 
 export function DriveFlowVehicleHero({ vehicle }: { vehicle: Vehicle }) {
@@ -87,7 +87,7 @@ export function DriveFlowVehicleHero({ vehicle }: { vehicle: Vehicle }) {
 
   return (
     <div className="relative mx-4 sm:mx-6 rounded-2xl overflow-hidden border border-border/50 bg-muted/30">
-      <div className="relative aspect-[16/10] sm:aspect-[2/1] w-full">
+      <div className="relative aspect-[21/9] w-full">
         <VehiclePhoto
           src={imageSrc}
           alt={`${vehicle.model} ${normalizeTrim(vehicle.trim)}`}
@@ -113,7 +113,7 @@ export function DriveFlowVehicleHero({ vehicle }: { vehicle: Vehicle }) {
         </div>
         <div
           className={cn(
-            'absolute top-3 right-3 rounded-full border px-2.5 py-1 text-xs font-semibold tabular-nums backdrop-blur-sm',
+            'absolute top-3 right-3 rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums backdrop-blur-sm',
             batteryTone(vehicle.batteryLevel),
           )}
         >
@@ -134,7 +134,7 @@ export function DriveFlowScrollBody({
   return (
     <div
       className={cn(
-        'flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5',
+        'flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-3 sm:py-4 space-y-3 sm:space-y-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className,
       )}
     >
@@ -153,7 +153,7 @@ export function DriveFlowSection({
   return (
     <section
       className={cn(
-        'rounded-2xl border border-border/50 bg-card/50 p-4 sm:p-5 space-y-4',
+        'rounded-2xl border border-border/50 bg-card/50 p-3 sm:p-4 space-y-3',
         className,
       )}
     >
@@ -374,11 +374,11 @@ export function DriveFlowOptionButton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'relative flex min-h-[3.25rem] sm:min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-all duration-200',
+        'relative flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         selected
-          ? cn('border-primary bg-primary/10 shadow-sm', accentSelected)
-          : 'border-border/60 bg-background/60 hover:border-border hover:bg-muted/40',
+          ? cn('border-transparent bg-primary text-primary-foreground', accentSelected)
+          : 'border-border/60 bg-background/60 hover:bg-muted/40',
         disabled && 'opacity-40 cursor-not-allowed hover:bg-background/60',
         className,
       )}

@@ -4,6 +4,7 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import type { Vehicle, Advisor, UserRole, DriveLog } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { DEMO_STORE_CODE } from '@/lib/demo-store';
 import {
   Sheet,
 } from './ui/sheet';
@@ -559,7 +560,12 @@ export default function CheckoutSheet({
         <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
           {selectedVehicle && <DriveFlowVehicleHero vehicle={selectedVehicle} />}
 
-          <DriveFlowScrollBody className={selectedVehicle ? 'pt-4' : undefined}>
+          <DriveFlowScrollBody className={selectedVehicle ? 'pt-3' : undefined}>
+          {storeCode === DEMO_STORE_CODE && (
+            <p className="rounded-xl bg-muted/50 px-3 py-2 text-xs text-muted-foreground" role="note">
+              Sample store: use sample names only. Do not enter real guest names, phone numbers, or contact details.
+            </p>
+          )}
           {!vehicle && (
             <DriveFlowSection>
               <DriveFlowFieldHeader icon={Car} title="Vehicle" hint="Choose from available fleet" required />
@@ -576,7 +582,7 @@ export default function CheckoutSheet({
                           <div className="text-xs text-muted-foreground">VIN ···{v.vin.slice(-6)} · {v.status}</div>
                         </div>
                         <div className={cn(
-                          "shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
+                          "shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums",
                           v.batteryLevel >= 80 ? "bg-emerald-500/10 text-emerald-600" :
                           v.batteryLevel >= 50 ? "bg-sky-500/10 text-sky-600" :
                           v.batteryLevel >= 15 ? "bg-amber-500/10 text-amber-600" :
