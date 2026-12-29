@@ -28,7 +28,7 @@ export function DemoBanner() {
         <p className="flex min-w-0 items-center gap-2 text-xs sm:text-sm text-foreground">
           <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden />
           <span className="min-w-0">
-            <strong className="font-semibold">Sample data.</strong> Discontinued independent pilot. Not a Tesla product.{' '}
+            <strong className="font-semibold">Sample data.</strong> Discontinued independent pilot. Not affiliated with any automotive manufacturer.{' '}
             <Link href="/about" className="font-medium text-primary underline underline-offset-4">
               Case study
             </Link>
